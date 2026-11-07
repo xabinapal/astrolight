@@ -1,0 +1,28 @@
+---
+import '../styles/global.css'
+
+const docsUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/docs/`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A starter website built with Astro and Starlight."
+    />
+    <title>Hello, world!</title>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Website</p>
+      <h1>Hello, world!</h1>
+      <p>This website is under construction.</p>
+      <nav aria-label="Site navigation">
+        <a href={docsUrl}>Read the documentation</a>
+      </nav>
+    </main>
+  </body>
+</html>

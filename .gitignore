@@ -1,0 +1,19 @@
+# Dependencies and static output
+/node_modules/
+/dist/
+/.astro/
+/coverage/
+
+# Local development state and secrets
+/.local/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.secret
+
+# Tool caches and temporary output
+/.cache/
+/.tmp/
+/tmp/
