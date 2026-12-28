@@ -3,6 +3,8 @@
 /dist/
 /.astro/
 /coverage/
+/playwright-report/
+/test-results/
 
 # Local development state and secrets
 /.local/

@@ -1,0 +1,44 @@
+---
+import DefaultPageFrame from "@astrojs/starlight/components/PageFrame.astro";
+import SiteShell from "../../layouts/SiteShell.astro";
+import { BookOpen } from "@lucide/astro";
+import "../../styles/global.css";
+---
+
+<SiteShell
+  class="documentation-shell"
+  data-pagefind-filter="section:documentation"
+>
+  <Fragment slot="header-extra">
+    {Astro.locals.starlightRoute.hasSidebar && (
+      <div class="documentation-header-actions" data-site-shell-background>
+        <button
+          class="documentation-menu-toggle"
+          type="button"
+          popovertarget="starlight__sidebar"
+          aria-label="Documentation navigation"
+        >
+          <BookOpen size={19} aria-hidden="true" />
+        </button>
+      </div>
+    )}
+  </Fragment>
+  <DefaultPageFrame>
+    <Fragment slot="sidebar"><slot name="sidebar" /></Fragment>
+    <slot />
+  </DefaultPageFrame>
+</SiteShell>
+
+<script>
+const sidebar = document.querySelector<HTMLElement>("sl-sidebar-pane");
+sidebar?.addEventListener("toggle", (event) => {
+  const open = (event as ToggleEvent).newState === "open";
+  document
+    .querySelectorAll<HTMLElement>(
+      ".documentation-shell > .site-footer, .documentation-shell .site-name, .documentation-shell .desktop-nav, .documentation-shell .menu-toggle, .documentation-shell [data-site-search], [data-cookie-consent]",
+    )
+    .forEach((element) => {
+      element.inert = open;
+    });
+});
+</script>

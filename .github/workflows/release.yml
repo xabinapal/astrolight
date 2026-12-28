@@ -1,9 +1,9 @@
-name: release
+name: deploy
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches:
+      - main
 
 permissions: {}
 
@@ -11,12 +11,12 @@ env:
   CI: true
 
 concurrency:
-  group: website-release
+  group: website-deployment
   cancel-in-progress: false
 
 jobs:
   verify:
-    name: verify tagged source and release gates
+    name: verify production build and deployment gates
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -27,7 +27,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
           persist-credentials: false
       - name: set up node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -35,11 +34,11 @@ jobs:
           node-version-file: package.json
           cache: npm
       - name: install required npm version
-        run: npm install --global npm@12.0.2
-      - name: verify semver tag and ancestry
-        run: ./scripts/verify-release.sh
+        run: npm install --global npm@12.2.3
       - name: install locked dependencies
         run: make bootstrap
+      - name: install chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: configure github pages
         id: pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
@@ -48,13 +47,15 @@ jobs:
         env:
           ASTRO_SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           ASTRO_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PUBLIC_ENABLE_CONSENT: ${{ vars.PUBLIC_ENABLE_CONSENT }}
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
       - name: upload website
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: dist
 
   publish:
-    name: deploy released website
+    name: deploy website
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15

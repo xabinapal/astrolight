@@ -2,28 +2,35 @@
 
 ## Purpose and authority
 
-Astrolight is a reusable website and documentation template. Astro
-generates the static site and Starlight renders documentation. Keep the
+This repository is a reusable Astro website template. When Starlight is
+installed, it also renders documentation. Keep the
 bootstrap content generic until adapting the template for a project. When
 adapting it, base project-specific claims and instructions on verified sources.
 
 This file is the repository-wide operating contract for coding agents. Follow
-more specific `AGENTS.md` files only within their subtree. `DESIGN.md` records
-the website's interface and accessibility guidance.
+more specific `AGENTS.md` files only within their subtree.
 
 ## Structure and workflows
 
-- `src/pages/` contains Astro pages; `src/content/docs/docs/` contains Starlight
-  content served under `/docs/`; `src/styles/` contains website styling.
-- Use Node.js 26.8.1+ in the Node 26 line and npm 12. `make dev` installs locked
+- `src/pages/` contains Astro pages; when Starlight is installed,
+  `src/content/docs/docs/` contains documentation served under `/docs/`.
+  `src/components/site/` and `src/layouts/` contain shared components;
+  `src/data/` contains example content; `src/lib/` contains shared helpers and
+  build configuration, with browser code under `src/lib/browser/`.
+  `src/assets/` contains image assets, and `src/styles/` contains styling.
+  `test/` contains TypeScript checks and their integration runner. Hosting
+  constraints and dependency overrides are documented in `README.md`.
+- Use Node.js 26.13.1+ in the Node 26 line and npm 12.2.3+ in the npm 12 line. `make dev` installs locked
   dependencies if needed and starts the development server.
 - Run `make help` for repository commands. Validate the nearest affected behavior,
   then run applicable formatting, lint, security, test, and build checks. Use
-  `make release-gates` for the full site release gate.
+  `make release-gates` for the full site release gate, including browser checks.
+  Install Chromium with `npx playwright install --only-shell chromium` first.
+  Integration checks use non-delivering fixtures and a temporary build.
 - `dist/`, `.astro/`, and `node_modules/` are generated; do not commit them.
-  Keep npm's lockfile synchronized using npm when dependencies change.
-- Release Please owns version updates and the changelog. The tag workflow
-  deploys the checked build to GitHub Pages; see `docs/releasing.md`.
+  `.tmp/` contains temporary test output; do not commit it. Keep npm's lockfile
+  synchronized using npm when dependencies change.
+- Pushes to `main` deploy the checked build to GitHub Pages; see `README.md`.
 
 ## Working discipline
 

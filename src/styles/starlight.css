@@ -1,0 +1,101 @@
+@reference "./global.css";
+
+/* Starlight maps its interface roles to the website's design tokens. */
+
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  color-scheme: light;
+  --sl-font: var(--font-body-family);
+  --sl-color-white: var(--foreground);
+  --sl-color-gray-1: var(--foreground);
+  --sl-color-gray-2: var(--foreground);
+  --sl-color-gray-3: var(--muted-foreground);
+  --sl-color-gray-4: var(--input);
+  --sl-color-gray-5: var(--border);
+  --sl-color-gray-6: var(--accent);
+  --sl-color-gray-7: var(--secondary);
+  --sl-color-black: var(--background);
+  --sl-color-accent-low: var(--accent);
+  --sl-color-accent: var(--primary);
+  --sl-color-accent-high: var(--primary-hover);
+  --sl-color-text: var(--foreground);
+  --sl-color-text-accent: var(--primary);
+  --sl-color-text-invert: var(--primary-foreground);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--background);
+  --sl-color-bg-sidebar: var(--secondary);
+  --sl-color-bg-inline-code: var(--secondary);
+  --sl-color-bg-accent: var(--primary);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-nav-height: var(--header-h, 4.5rem);
+  --sl-content-width: 50rem;
+  --sl-line-height: 1.65;
+}
+
+.documentation-shell > .page {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--container-content);
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.documentation-shell > .site-footer {
+  position: relative;
+  z-index: 6;
+}
+
+.documentation-shell > .page > .header {
+  display: none;
+}
+.documentation-shell .main-frame {
+  padding-top: var(--sl-mobile-toc-height);
+}
+.documentation-shell .sl-menu-button {
+  display: none;
+}
+.documentation-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.documentation-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.documentation-menu-toggle:hover {
+  background: var(--accent);
+}
+
+starlight-theme-select {
+  display: none;
+}
+
+@media (min-width: 50rem) {
+  .documentation-menu-toggle {
+    display: none;
+  }
+  .documentation-shell .sidebar-pane {
+    inset-inline-start: max(0px, calc((100vw - var(--container-content)) / 2));
+  }
+}
+
+main h1:not(:where(.not-content, .not-content *)) {
+  @apply display-1;
+}
+
+.sl-markdown-content h2:not(:where(.not-content, .not-content *)) {
+  @apply display-2;
+}
+
+.sl-markdown-content :is(h3, h4):not(:where(.not-content, .not-content *)) {
+  @apply display-3;
+}
