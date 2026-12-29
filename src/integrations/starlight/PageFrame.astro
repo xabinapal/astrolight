@@ -29,9 +29,12 @@ import "../../styles/global.css";
 </SiteShell>
 
 <script>
+import { lockMenuScroll } from "../../lib/browser/navigation";
+
 const sidebar = document.querySelector<HTMLElement>("sl-sidebar-pane");
 sidebar?.addEventListener("toggle", (event) => {
   const open = (event as ToggleEvent).newState === "open";
+  lockMenuScroll(open);
   document
     .querySelectorAll<HTMLElement>(
       ".documentation-shell > .site-footer, .documentation-shell .site-name, .documentation-shell .desktop-nav, .documentation-shell .menu-toggle, .documentation-shell [data-site-search], [data-cookie-consent]",
