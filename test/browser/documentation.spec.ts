@@ -5,6 +5,65 @@ import { expect, localPages, test } from "./site-fixture";
 const base = (process.env.ASTRO_BASE_PATH || "").replace(/\/$/, "");
 const docs = documentationPath ?? "/docs/";
 
+// Expose the gutter shift that headless Chromium normally hides.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
+test("the header stays aligned on short pages and guides", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${base}/404.html`);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight <= innerHeight,
+    ),
+  ).toBe(true);
+  const controls = () =>
+    page
+      .locator("header :is(.site-name, .desktop-nav, .site-search-trigger)")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+  await page.goto(`${base}/`);
+  await page.evaluate(() => document.fonts.ready);
+  const home = await controls();
+  await page.goto(`${base}${docs}`);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await controls()).toEqual(home);
+  for (const width of [799, 800, 1024, 1152, 1280]) {
+    await page.setViewportSize({ width, height: 360 });
+    await expect(page.locator(".documentation-menu-toggle")).toBeVisible({
+      visible: width < 800,
+    });
+    await page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const footer = document
+            .querySelector(".site-footer")
+            ?.getBoundingClientRect();
+          return Array.from(
+            document.querySelectorAll(".sidebar-pane, .right-sidebar"),
+          ).every((node) => {
+            const box = node.getBoundingClientRect();
+            return (
+              footer &&
+              box.bottom <= footer.top + 1 &&
+              box.right <= innerWidth + 1
+            );
+          });
+        }),
+      )
+      .toBe(true);
+  }
+});
+
 for (const width of [320, 1440]) {
   test(`documentation is accessible and reflows at ${width}px`, async ({
     page,
@@ -27,11 +86,28 @@ test("documentation search opens and closes by keyboard", async ({ page }) => {
   const search = page.getByRole("button", { name: /Search documentation/ });
   await expect(search).toBeEnabled();
   await search.focus();
+  await page.evaluate(() => {
+    document.querySelector("main")?.setAttribute("style", "min-height: 2000px");
+    window.scrollTo({ top: 250, behavior: "instant" });
+  });
+  await expect(page.locator(".site-header")).toHaveClass(/nav-compact/);
+  const position = () =>
+    page.locator("main").evaluate((article) => {
+      const { x, y, width, height } = article.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    });
+  const before = await position();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Search documentation" });
   await expect(dialog).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
+  await page.mouse.move(8, 200);
+  await page.mouse.wheel(0, 160);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
+  await expect(search).toBeFocused();
+  expect(await position()).toEqual(before);
+  expect(await page.evaluate(() => window.scrollY)).toBe(250);
 });
 
 test("documentation search is available and returns results throughout the site", async ({
@@ -302,6 +378,7 @@ test("shared components keep their website styles in documentation", async ({
 test("documentation and site navigation remain distinct on mobile", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}${docs}`);
   const docsMenu = page.getByRole("button", {
@@ -313,16 +390,30 @@ test("documentation and site navigation remain distinct on mobile", async ({
   await expect(
     page.getByRole("button", { name: /Search documentation/ }),
   ).toBeVisible();
-  await docsMenu.click();
+  await docsMenu.focus();
+  await page.evaluate(() => {
+    document.querySelector("main")?.setAttribute("style", "min-height: 2000px");
+    window.scrollTo({ top: 250, behavior: "instant" });
+  });
+  await expect(page.locator(".site-header")).toHaveClass(/nav-compact/);
+  await page.keyboard.press("Enter");
   await expect(sidebar).toBeVisible();
+  await expect(docsMenu).toBeInViewport();
+  await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
   await expect(footer).toHaveAttribute("inert", "");
   await expect(siteMenu).toHaveAttribute("inert", "");
+  await sidebar.evaluate((pane) => {
+    pane.scrollTop = pane.scrollHeight;
+  });
+  await page.mouse.move(80, 320);
+  await page.mouse.wheel(0, 240);
   await page.keyboard.press("Escape");
   await expect(sidebar).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(250);
   await expect(footer).not.toHaveAttribute("inert");
   await siteMenu.click();
   await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
-  await expect(docsMenu.locator("..")).toHaveAttribute("inert", "");
+  await expect(docsMenu).toHaveAttribute("inert", "");
   await page.keyboard.press("Escape");
   await expect(siteMenu).toBeFocused();
 });

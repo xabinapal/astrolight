@@ -11,16 +11,15 @@ import "../../styles/global.css";
 >
   <Fragment slot="header-extra">
     {Astro.locals.starlightRoute.hasSidebar && (
-      <div class="documentation-header-actions" data-site-shell-background>
-        <button
-          class="documentation-menu-toggle"
-          type="button"
-          popovertarget="starlight__sidebar"
-          aria-label="Documentation navigation"
-        >
-          <BookOpen size={19} aria-hidden="true" />
-        </button>
-      </div>
+      <button
+        data-site-shell-background
+        class="documentation-menu-toggle"
+        type="button"
+        popovertarget="starlight__sidebar"
+        aria-label="Documentation navigation"
+      >
+        <BookOpen size={19} aria-hidden="true" />
+      </button>
     )}
   </Fragment>
   <DefaultPageFrame>
