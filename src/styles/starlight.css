@@ -42,9 +42,8 @@
   margin-inline: auto;
 }
 
-.documentation-shell > .site-footer {
-  position: relative;
-  z-index: 6;
+.documentation-shell > :is(.site-header, .site-footer) {
+  font-family: var(--font-body-family);
 }
 
 .documentation-shell > .page > .header {
@@ -53,13 +52,19 @@
 .documentation-shell .main-frame {
   padding-top: var(--sl-mobile-toc-height);
 }
+
+/* The fallback site links take up space below the header. */
+html:not(.nav-pending, .has-nav) {
+  .documentation-shell .main-frame {
+    padding-top: 0;
+  }
+  mobile-starlight-toc nav {
+    position: static;
+  }
+}
+
 .documentation-shell .sl-menu-button {
   display: none;
-}
-.documentation-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 .documentation-menu-toggle {
   display: inline-flex;
@@ -79,12 +84,60 @@ starlight-theme-select {
   display: none;
 }
 
-@media (min-width: 50rem) {
+/* Lock the page without making body the sticky header's scroll container. */
+@media screen and (width < 50rem) {
+  #starlight__sidebar:popover-open {
+    bottom: var(--consent-space, 0px);
+  }
+  html:has(#starlight__sidebar:popover-open) {
+    overflow-y: hidden;
+  }
+  body:has(#starlight__sidebar:popover-open) {
+    overflow: visible;
+  }
+}
+
+/* Keep both Starlight sidebars within the guide, above the full-width footer. */
+@media screen and (min-width: 50rem) {
   .documentation-menu-toggle {
     display: none;
   }
+  [data-has-sidebar] .documentation-shell > .page {
+    display: grid;
+    grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr);
+  }
+  .documentation-shell .main-frame {
+    padding-inline-start: 0;
+  }
+  .documentation-shell .sidebar {
+    background: var(--sl-color-bg-sidebar);
+    border-inline-end: 1px solid var(--sl-color-hairline-shade);
+  }
   .documentation-shell .sidebar-pane {
-    inset-inline-start: max(0px, calc((100vw - var(--container-content)) / 2));
+    position: sticky;
+    scrollbar-gutter: stable;
+    inset: var(--sl-nav-height) auto auto;
+    width: auto;
+    max-height: calc(100dvh - var(--sl-nav-height) - var(--consent-space, 0px));
+    border: 0;
+  }
+}
+@media screen and (min-width: 72rem) {
+  .documentation-shell .right-sidebar-container {
+    border-inline-start: 1px solid var(--sl-color-hairline);
+  }
+  /* The centered notice fits between the sidebars on wide screens. */
+  .documentation-shell .sidebar-pane,
+  .documentation-shell .right-sidebar {
+    max-height: calc(100dvh - var(--sl-nav-height));
+  }
+  .documentation-shell .right-sidebar {
+    position: sticky;
+    scrollbar-gutter: stable;
+    top: var(--sl-nav-height);
+    height: auto;
+    padding-top: 0;
+    border: 0;
   }
 }
 
