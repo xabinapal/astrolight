@@ -1,9 +1,7 @@
 import { documentationPath } from "../../src/data/documentation.ts";
-import { expect, expectNoticeInView, test } from "./site-fixture";
+import { base, expect, expectNoticeInView, test } from "./site-fixture";
 
-const base = (process.env.ASTRO_BASE_PATH || "").replace(/\/$/, "");
-
-test("documentation and website share consent preferences", async ({
+test("documentation and website share consent preferences @subpath", async ({
   page,
 }) => {
   await page.goto(`${base}/`);

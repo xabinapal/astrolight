@@ -1,7 +1,6 @@
 import { documentationPath } from "../../src/data/documentation.ts";
 import { site } from "../../src/lib/site.ts";
-import { expect, test } from "./site-fixture";
-const base = (process.env.ASTRO_BASE_PATH || "").replace(/\/$/, "");
+import { base, expect, test } from "./site-fixture";
 const docs = documentationPath ?? "/docs/";
 
 // Expose the gutter shift that headless Chromium normally hides.
@@ -86,7 +85,7 @@ test("documentation search opens and closes by keyboard", async ({ page }) => {
   expect(await position()).toEqual(before);
 });
 
-test("documentation search is available and returns results throughout the site", async ({
+test("documentation search is available and returns results throughout the site @subpath", async ({
   page,
 }) => {
   await page.goto(`${base}${docs}`);
@@ -212,7 +211,7 @@ test("documentation and site navigation remain distinct on mobile", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 390 });
   await page.goto(`${base}${docs}`);
   const docsMenu = page.getByRole("button", {
     name: "Documentation navigation",
@@ -224,10 +223,7 @@ test("documentation and site navigation remain distinct on mobile", async ({
     page.getByRole("button", { name: /Search documentation/ }),
   ).toBeVisible();
   await docsMenu.focus();
-  await page.evaluate(() => {
-    document.querySelector("main")?.setAttribute("style", "min-height: 2000px");
-    window.scrollTo({ top: 250, behavior: "instant" });
-  });
+  await page.evaluate(() => window.scrollTo({ top: 250, behavior: "instant" }));
   await expect(page.locator(".site-header")).toHaveClass(/nav-compact/);
   await page.keyboard.press("Enter");
   await expect(sidebar).toBeVisible();
