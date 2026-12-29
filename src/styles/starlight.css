@@ -52,6 +52,17 @@
 .documentation-shell .main-frame {
   padding-top: var(--sl-mobile-toc-height);
 }
+
+/* The fallback site links take up space below the header. */
+html:not(.nav-pending, .has-nav) {
+  .documentation-shell .main-frame {
+    padding-top: 0;
+  }
+  mobile-starlight-toc nav {
+    position: static;
+  }
+}
+
 .documentation-shell .sl-menu-button {
   display: none;
 }
@@ -75,6 +86,9 @@ starlight-theme-select {
 
 /* Lock the page without making body the sticky header's scroll container. */
 @media screen and (width < 50rem) {
+  #starlight__sidebar:popover-open {
+    bottom: var(--consent-space, 0px);
+  }
   html:has(#starlight__sidebar:popover-open) {
     overflow-y: hidden;
   }
@@ -104,7 +118,7 @@ starlight-theme-select {
     scrollbar-gutter: stable;
     inset: var(--sl-nav-height) auto auto;
     width: auto;
-    max-height: calc(100dvh - var(--sl-nav-height));
+    max-height: calc(100dvh - var(--sl-nav-height) - var(--consent-space, 0px));
     border: 0;
   }
 }
@@ -112,12 +126,16 @@ starlight-theme-select {
   .documentation-shell .right-sidebar-container {
     border-inline-start: 1px solid var(--sl-color-hairline);
   }
+  /* The centered notice fits between the sidebars on wide screens. */
+  .documentation-shell .sidebar-pane,
+  .documentation-shell .right-sidebar {
+    max-height: calc(100dvh - var(--sl-nav-height));
+  }
   .documentation-shell .right-sidebar {
     position: sticky;
     scrollbar-gutter: stable;
     top: var(--sl-nav-height);
     height: auto;
-    max-height: calc(100dvh - var(--sl-nav-height));
     padding-top: 0;
     border: 0;
   }

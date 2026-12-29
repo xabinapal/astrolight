@@ -28,6 +28,7 @@ export default defineConfig(
         SkipLink: "./src/components/site/SkipLink.astro",
       },
       expressiveCode: {
+        themes: ["starlight-light"],
         plugins: [
           {
             name: "Multiline documentation examples",
